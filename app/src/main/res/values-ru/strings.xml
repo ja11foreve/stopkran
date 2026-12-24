@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Стоп-кран</string>
+    <string name="tile_label">Стоп всё</string>
+    <string name="eyebrow">ОДНА КНОПКА</string>
+    <string name="title">Стоп-кран</string>
+    <string name="subtitle">Останавливает всё, что работает в фоне, кроме отмеченных исключений.</string>
+    <string name="status_checking">Shizuku: проверяю…</string>
+    <string name="status_not_installed">Shizuku не установлен — нажми, чтобы скачать</string>
+    <string name="status_not_running">Shizuku не запущен — открой Shizuku и нажми Start</string>
+    <string name="status_no_permission">Shizuku работает · нужно разрешение</string>
+    <string name="status_granted">Shizuku работает · доступ выдан</string>
+    <string name="stop_all">СТОП ВСЁ</string>
+    <string name="stopping">ОСТАНАВЛИВАЮ…</string>
+    <string name="section_keep">НЕ ОСТАНАВЛИВАТЬ</string>
+    <string name="section_hint">Отметь приложения, которым нужно жить в фоне (мессенджеры, банки, VPN, будильник).</string>
+    <string name="search_hint">Поиск</string>
+    <string name="footer">Работает через Shizuku · без рекламы и интернета</string>
+    <string name="help_link">Как настроить Shizuku для своего телефона?</string>
+    <string name="empty_search">Ничего не найдено</string>
+    <string name="error_permission_denied">Доступ Shizuku не выдан</string>
+    <string name="error_shizuku_not_running">Shizuku не запущен. Открой Shizuku → Start.</string>
+    <string name="error_permission_request">Не удалось запросить доступ: %1$s</string>
+    <string name="nothing_to_stop">Всё уже остановлено — нечего гасить</string>
+    <string name="error_shizuku">Ошибка Shizuku: %1$s</string>
+    <string name="error_bind">bind: %1$s</string>
+    <string name="busy">Уже останавливаю…</string>
+    <string name="shizuku_no_permission">Нет доступа Shizuku</string>
+    <string name="service_unavailable">Сервис недоступен</string>
+    <string name="service_disconnected">Сервис Shizuku отключился</string>
+    <string name="service_bind_failed">Не удалось получить сервис Shizuku</string>
+    <string name="do_not_stop_cd">Не останавливать %1$s</string>
+    <string name="memory_line">Свободно: %1$.2f ГБ из %2$.2f ГБ</string>
+    <string name="browser_missing">Не удалось открыть ссылку — нет браузера</string>
+    <string name="toast_stopping">Останавливаю…</string>
+    <string name="toast_error">Стоп-кран: ошибка — %1$s</string>
+    <string name="help_title">Как настроить Shizuku</string>
+    <string name="help_body">1. Установи Shizuku (эта апка откроет ссылку на скачивание).\n2. Включи «Для разработчиков» → «Отладка по USB» (и «Отладка по Wi-Fi», если хочешь запускать без ПК).\n3. Запусти Shizuku с компьютера (adb) или через беспроводную отладку и выдай доступ этому приложению.\n\nОсобенности прошивок:\n• OPPO / OnePlus / realme (ColorOS 17): включи «Disable system optimization» в «Для разработчиков». На русском пункт скрыт: временно переключи приложение «Настройки» на английский или выполни: adb shell cmd locale set-app-locales com.android.settings --locales en-US. Подтверди «Turn on anyway».\n• Xiaomi / POCO (HyperOS, MIUI): включи «Отладка по USB (параметры безопасности)».\n• Samsung / Pixel / другие: достаточно «Отладки по USB».\n\nПосле перезагрузки Shizuku останавливается — запусти его снова. Остановленные приложения не получают пуши до открытия, поэтому мессенджеры и будильник держи в «Не останавливать».</string>
+    <plurals name="result_stopped">
+        <item quantity="one">Остановлено %1$d приложение · освобождено ~%2$d МБ</item>
+        <item quantity="few">Остановлено %1$d приложения · освобождено ~%2$d МБ</item>
+        <item quantity="many">Остановлено %1$d приложений · освобождено ~%2$d МБ</item>
+        <item quantity="other">Остановлено %1$d приложения · освобождено ~%2$d МБ</item>
+    </plurals>
+    <plurals name="toast_stopped">
+        <item quantity="one">Стоп-кран: остановлено %d приложение</item>
+        <item quantity="few">Стоп-кран: остановлено %d приложения</item>
+        <item quantity="many">Стоп-кран: остановлено %d приложений</item>
+        <item quantity="other">Стоп-кран: остановлено %d приложения</item>
+    </plurals>
+</resources>

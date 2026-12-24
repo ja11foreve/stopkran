@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stop Kran</string>
+    <string name="tile_label">Stop all</string>
+    <string name="eyebrow">ONE TAP</string>
+    <string name="title">Stop Kran</string>
+    <string name="subtitle">Stops everything running in the background except the apps you mark below.</string>
+    <string name="status_checking">Shizuku: checking…</string>
+    <string name="status_not_installed">Shizuku is not installed — tap to download</string>
+    <string name="status_not_running">Shizuku is not running — open Shizuku and press Start</string>
+    <string name="status_no_permission">Shizuku is running · permission needed</string>
+    <string name="status_granted">Shizuku is running · access granted</string>
+    <string name="stop_all">STOP ALL</string>
+    <string name="stopping">STOPPING…</string>
+    <string name="section_keep">DO NOT STOP</string>
+    <string name="section_hint">Mark apps that should stay alive in the background (messengers, banks, VPN, alarm clock).</string>
+    <string name="search_hint">Search</string>
+    <string name="footer">Works via Shizuku · no ads and no internet</string>
+    <string name="help_link">How to set up Shizuku on your phone?</string>
+    <string name="empty_search">Nothing found</string>
+    <string name="error_permission_denied">Shizuku access was not granted</string>
+    <string name="error_shizuku_not_running">Shizuku is not running. Open Shizuku and press Start.</string>
+    <string name="error_permission_request">Could not request access: %1$s</string>
+    <string name="nothing_to_stop">Everything is already stopped — nothing to kill</string>
+    <string name="error_shizuku">Shizuku error: %1$s</string>
+    <string name="error_bind">bind: %1$s</string>
+    <string name="busy">Already stopping…</string>
+    <string name="shizuku_no_permission">No Shizuku access</string>
+    <string name="service_unavailable">Service unavailable</string>
+    <string name="service_disconnected">Shizuku service disconnected</string>
+    <string name="service_bind_failed">Could not get the Shizuku service</string>
+    <string name="do_not_stop_cd">Do not stop %1$s</string>
+    <string name="memory_line">Free: %1$.2f GB of %2$.2f GB</string>
+    <string name="browser_missing">No browser found to open the link</string>
+    <string name="toast_stopping">Stopping…</string>
+    <string name="toast_error">Stop Kran: error — %1$s</string>
+    <string name="help_title">Set up Shizuku</string>
+    <string name="help_body">1. Install Shizuku (this app opens the download link).\n2. Enable Developer options → USB debugging (and Wireless debugging if you want to start it without a PC).\n3. Start Shizuku from your PC (adb) or via Wireless debugging, then grant access to this app.\n\nOEM notes:\n• OPPO / OnePlus / realme (ColorOS 17): enable “Disable system optimization” in Developer options. It is hidden when the system language is not English: temporarily set Settings app to English or run: adb shell cmd locale set-app-locales com.android.settings --locales en-US. Confirm “Turn on anyway”.\n• Xiaomi / POCO (HyperOS, MIUI): enable “USB debugging (Security settings)”.\n• Samsung / Pixel / other: USB debugging is enough.\n\nAfter a reboot Shizuku stops — start it again. Force-stopped apps do not receive push notifications until you open them, so keep messengers and your alarm clock in “Do not stop”.</string>
+    <plurals name="result_stopped">
+        <item quantity="one">Stopped %1$d app · freed ~%2$d MB</item>
+        <item quantity="other">Stopped %1$d apps · freed ~%2$d MB</item>
+    </plurals>
+    <plurals name="toast_stopped">
+        <item quantity="one">Stop Kran: stopped %d app</item>
+        <item quantity="other">Stop Kran: stopped %d apps</item>
+    </plurals>
+</resources>
