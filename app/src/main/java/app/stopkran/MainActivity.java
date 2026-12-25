@@ -11,7 +11,9 @@ import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -25,11 +27,14 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import rikka.shizuku.Shizuku;
@@ -52,6 +57,7 @@ public class MainActivity extends Activity {
 
     private SharedPreferences prefs;
     private final Set<String> exceptions = new HashSet<>();
+    private final Map<String, Long> appMemKb = new HashMap<>();
     private List<TargetBuilder.Entry> allApps = Collections.emptyList();
     private StopEngine engine;
     private boolean askedPermission = false;
@@ -61,9 +67,13 @@ public class MainActivity extends Activity {
     private final Shizuku.OnBinderReceivedListener binderListener = () -> runOnUiThread(() -> {
         updateStatus();
         maybeAskPermission();
+        refreshUsage();
     });
 
-    private final Shizuku.OnBinderDeadListener deadListener = () -> runOnUiThread(this::updateStatus);
+    private final Shizuku.OnBinderDeadListener deadListener = () -> runOnUiThread(() -> {
+        updateStatus();
+        refreshUsage();
+    });
 
     private final Shizuku.OnRequestPermissionResultListener permListener = (code, result) -> {
         if (code != REQ_PERM) return;
@@ -73,6 +83,8 @@ public class MainActivity extends Activity {
                 if (pendingStop) {
                     pendingStop = false;
                     runStop();
+                } else {
+                    refreshUsage();
                 }
             } else {
                 pendingStop = false;
@@ -100,6 +112,8 @@ public class MainActivity extends Activity {
 
         stopButton.setOnClickListener(v -> onStopClicked());
         findViewById(R.id.helpLink).setOnClickListener(v -> showHelp());
+        findViewById(R.id.monitorLink).setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, MonitorActivity.class)));
 
         searchInput.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -121,8 +135,8 @@ public class MainActivity extends Activity {
 
     private void applyWindowStyle() {
         Window window = getWindow();
-        window.setStatusBarColor(0xFF0B0D0E);
-        window.setNavigationBarColor(0xFF0B0D0E);
+        window.setStatusBarColor(getColor(R.color.bg));
+        window.setNavigationBarColor(getColor(R.color.bg));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             WindowInsetsController c = window.getInsetsController();
             if (c != null) {
@@ -139,6 +153,25 @@ public class MainActivity extends Activity {
         updateStatus();
         updateMemoryLine();
         maybeAskPermission();
+        refreshUsage();
+    }
+
+    private void refreshUsage() {
+        if (!engine.isAlive() || !engine.hasPermission()) {
+            if (!appMemKb.isEmpty()) {
+                appMemKb.clear();
+                renderList(searchInput == null ? "" : searchInput.getText().toString());
+            }
+            return;
+        }
+        engine.snapshot((ok, raw) -> {
+            if (!ok) return;
+            MonitorData d = MonitorData.parse(raw);
+            if (d == null) return;
+            appMemKb.clear();
+            appMemKb.putAll(d.byPackageKb());
+            if (searchInput != null) renderList(searchInput.getText().toString());
+        }, false);
     }
 
     @Override
@@ -245,6 +278,7 @@ public class MainActivity extends Activity {
             } else {
                 resultLine.setText(getString(R.string.error_shizuku, raw));
             }
+            refreshUsage();
         }));
     }
 
@@ -295,7 +329,8 @@ public class MainActivity extends Activity {
         if (shown == 0) {
             TextView empty = new TextView(this);
             empty.setText(R.string.empty_search);
-            empty.setTextColor(0xFF6F767C);
+            empty.setTextColor(getColor(R.color.text_dim));
+            empty.setTypeface(Typefaces.sans(this, 400));
             empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             empty.setPadding(0, dp(18), 0, dp(18));
             appList.addView(empty);
@@ -313,30 +348,70 @@ public class MainActivity extends Activity {
         row.addView(icon, new LinearLayout.LayoutParams(iconSize, iconSize));
         if (e.icon != null) icon.setImageDrawable(e.icon);
 
-        TextView label = new TextView(this);
-        label.setText(e.label);
-        label.setTextColor(0xFFEAE6DE);
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        LinearLayout textCol = new LinearLayout(this);
+        textCol.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         lp.setMarginStart(dp(12));
         lp.setMarginEnd(dp(8));
-        row.addView(label, lp);
+
+        TextView label = new TextView(this);
+        label.setText(e.label);
+        label.setTextColor(getColor(R.color.text));
+        label.setTypeface(Typefaces.sans(this, 500));
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        label.setMaxLines(1);
+        label.setEllipsize(TextUtils.TruncateAt.END);
+        textCol.addView(label);
+
+        TextView usage = new TextView(this);
+        Long kb = appMemKb.get(e.pkg);
+        if (kb != null && kb > 0) {
+            long mb = Math.max(1L, Math.round(kb / 1024.0));
+            usage.setText(getString(R.string.usage_running, mb));
+            usage.setTextColor(getColor(R.color.accent));
+        } else {
+            usage.setText(R.string.usage_idle);
+            usage.setTextColor(getColor(R.color.text_dim));
+        }
+        usage.setTypeface(Typefaces.sans(this, 500));
+        usage.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        usage.setPadding(0, dp(2), 0, 0);
+        textCol.addView(usage);
+        row.addView(textCol, lp);
 
         CheckBox cb = new CheckBox(this);
         cb.setChecked(exceptions.contains(e.pkg));
-        cb.setButtonTintList(ColorStateList.valueOf(0xFFD9C5A0));
+        cb.setButtonTintList(ColorStateList.valueOf(getColor(R.color.accent)));
         cb.setContentDescription(getString(R.string.do_not_stop_cd, e.label));
         cb.setOnCheckedChangeListener((buttonView, isChecked) -> setException(e.pkg, isChecked));
+        cb.setOnLongClickListener(v -> {
+            openAppSettings(e.pkg);
+            return true;
+        });
         row.addView(cb, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         row.setOnClickListener(v -> cb.toggle());
+        row.setOnLongClickListener(v -> {
+            openAppSettings(e.pkg);
+            return true;
+        });
         appList.addView(row);
 
         View divider = new View(this);
-        divider.setBackgroundColor(0xFF1B1F22);
+        divider.setBackgroundColor(getColor(R.color.divider));
         appList.addView(divider, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1))));
+    }
+
+    private void openAppSettings(String pkg) {
+        try {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", pkg, null));
+            startActivity(intent);
+        } catch (Throwable t) {
+            Toast.makeText(this, R.string.open_settings_failed, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void setException(String pkg, boolean keep) {

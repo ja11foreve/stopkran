@@ -2,19 +2,21 @@
 
 One-tap Android app that force-stops everything running in the background — except the apps you whitelist.
 
-It is a tiny (~62 KB), ad-free, internet-free app. It does not use root. Instead it talks to [Shizuku](https://github.com/RikkaApps/Shizuku) (an open-source ADB privilege bridge): a small user service runs with the shell UID and calls Android's `IActivityManager.forceStopPackage()`, the same operation as `adb shell am force-stop`.
+It is a tiny (~160 KB, including an embedded OFL font and icon assets), ad-free, internet-free app. It does not use root. Instead it talks to [Shizuku](https://github.com/RikkaApps/Shizuku) (an open-source ADB privilege bridge): a small user service runs with the shell UID and calls Android's `IActivityManager.forceStopPackage()`, the same operation as `adb shell am force-stop`.
 
 ## Features
 
 - Big **STOP ALL** button with a per-app **DO NOT STOP** whitelist (saved locally).
+- **Monitor** screen: free/total RAM, swap, RSS memory per running app (“who eats memory”), exception/protected marks, short battery status. Tap an app — open its system settings. Refreshes every 5 s only while the screen is open; shows RAM and battery without Shizuku.
 - Quick Settings tile **Stop all** — one tap from the notification shade.
+- **2×1 home screen widget** “Аварийный щит”: graphite plate with a yellow/black hazard band and Onest Black `СТОП / ВСЁ`. One tap stops apps without opening the app, vibrates for 30 ms and flips the whole plate to safety yellow with a large black count and `ОСТАНОВЛЕНО` for 4 s, then restores. Uses the same targets, exceptions and protected list; if Shizuku is not running it shows `! / НЕТ SHIZUKU`. No periodic widget updates.
 - Stops only *currently running* target apps, so non-running apps keep their alarms and pushes.
 - Protects critical packages automatically: SystemUI, Settings, Phone, SMS, launcher, current keyboard(s), alarm clock, Bluetooth, NFC, network stack, Google Play Services and Shizuku itself.
 - Also stops common OPPO/OnePlus leftovers if present (`com.heytap.htms`, `com.heytap.market`, `com.nearme.instant.platform`, `com.oplus.pantanal.ums`, `com.oplus.cosa`); they are simply skipped on other phones.
 - Checks whether Shizuku is installed; if not, the status line opens the download page.
 - Built-in short OEM setup guide (ColorOS 17, HyperOS/MIUI, Samsung/Pixel/other).
 - English and Russian UI (Android per-app language is supported).
-- No INTERNET permission, no ads, no analytics.
+- No INTERNET permission, no ads, no analytics. The only normal permission is `VIBRATE` for short widget feedback.
 
 ## Requirements
 
@@ -73,10 +75,10 @@ Or use `scripts/build-release.sh` (override `JAVA_HOME` / `ANDROID_HOME` env var
 
 ## Install
 
-Download `stopkran-1.0.apk` from [Releases](../../releases) and install it (allow installation from unknown sources). Or install over ADB:
+Download `stopkran-1.1.apk` from [Releases](../../releases) and install it (allow installation from unknown sources). Or install over ADB:
 
 ```bash
-adb install -r stopkran-1.0.apk
+adb install -r stopkran-1.1.apk
 ```
 
 Add the Quick Settings tile: open the notification shade, tap edit, drag **Stop all** into your tiles (or `adb shell cmd statusbar add-tile app.stopkran/.StopTileService`).
@@ -98,6 +100,9 @@ Licensed under GPL-3.0-or-later (see [LICENSE](LICENSE)).
 
 - Uses [Shizuku API](https://github.com/RikkaApps/Shizuku-API) (Apache-2.0) by Rikka.
 - [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) fork for Android 17 wireless debugging support is installed separately, not bundled.
+- Font: [Onest](https://github.com/simpals/onest) (SIL Open Font License 1.1, © The Onest Project Authors), subset for Latin + Cyrillic and bundled under `res/font`.
+- Icon glyph: [Phosphor Icons](https://github.com/phosphor-icons/core) `hand-palm` (MIT, © 2023 Phosphor Icons), adapted as adaptive launcher foreground/monochrome and Quick Settings tile; license texts in `licenses/` and inside the APK.
+- Visual research: Android [adaptive icons](https://developer.android.com/develop/ui/views/launch/icon_design_adaptive), [widget quality guide](https://developer.android.com/design/ui/mobile/guides/widgets/widget_quality_guide), [open-source icon sets 2026](https://hugeicons.com/blog/development/best-open-source-icon-libraries).
 
 ## По-русски кратко
 

@@ -4,12 +4,15 @@ import android.content.Context;
 import android.os.IBinder;
 
 import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.InputStreamReader;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Runs inside Shizuku's user-service process with the shell UID (2000).
@@ -64,6 +67,73 @@ public class StopService extends IStopService.Stub {
         } catch (Throwable t) {
             return "ERR|" + t.getClass().getSimpleName() + ": " + t.getMessage();
         }
+    }
+
+    @Override
+    public String snapshot() {
+        try {
+            long[] mem = readMeminfo();
+            StringBuilder sb = new StringBuilder("OK\n");
+            sb.append("MEM|").append(mem[0]).append('|').append(mem[1]).append('|')
+                    .append(mem[2]).append('|').append(mem[3]).append('\n');
+            try {
+                for (MonitorData.Proc p : readRssByProcess()) {
+                    sb.append("RSS|").append(p.rssKb).append('|').append(p.name).append('\n');
+                }
+            } catch (Throwable ignored) {
+                // Memory summary is still useful if process output is unavailable.
+            }
+            return sb.toString();
+        } catch (Throwable t) {
+            return "ERR|" + t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+    }
+
+    private long[] readMeminfo() throws Exception {
+        long total = 0, avail = 0, swapTotal = 0, swapFree = 0;
+        try (BufferedReader br = new BufferedReader(new FileReader("/proc/meminfo"))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] p = line.trim().split("\\s+");
+                if (p.length < 2) continue;
+                long v;
+                try {
+                    v = Long.parseLong(p[1]);
+                } catch (NumberFormatException e) {
+                    continue;
+                }
+                switch (p[0]) {
+                    case "MemTotal:": total = v; break;
+                    case "MemAvailable:": avail = v; break;
+                    case "SwapTotal:": swapTotal = v; break;
+                    case "SwapFree:": swapFree = v; break;
+                }
+            }
+        }
+        return new long[]{total, avail, swapTotal, swapFree};
+    }
+
+    private List<MonitorData.Proc> readRssByProcess() throws Exception {
+        List<MonitorData.Proc> out = new ArrayList<>();
+        Process p = new ProcessBuilder("/system/bin/sh", "-c", "ps -A -o PID,NAME,RSS")
+                .redirectErrorStream(true)
+                .start();
+        Pattern pat = Pattern.compile("^\\s*\\d+\\s+(.+?)\\s+(\\d+)\\s*$");
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (line.trim().startsWith("PID")) continue;
+                Matcher m = pat.matcher(line);
+                if (m.find()) {
+                    try {
+                        long kb = Long.parseLong(m.group(2));
+                        if (kb > 0) out.add(new MonitorData.Proc(m.group(1).trim(), kb));
+                    } catch (NumberFormatException ignored) {}
+                }
+            }
+        }
+        p.waitFor();
+        return out;
     }
 
     private Object activityManager() throws Exception {
